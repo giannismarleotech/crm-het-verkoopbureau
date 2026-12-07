@@ -2,7 +2,7 @@
 
 ## Zelfstandige Workers-hosting
 
-Volg [CLOUDFLARE.md](CLOUDFLARE.md). Deze GitHub-versie verifieert Cloudflare Access JWTs en overschrijft identiteitsheaders. De oorspronkelijke private Sites-publicatie staat hier los van.
+Volg [CLOUDFLARE.md](CLOUDFLARE.md). Deze GitHub-versie verifieert Supabase Auth-sessies en overschrijft identiteitsheaders. De oorspronkelijke private Sites-publicatie staat hier los van.
 
 ## Supabase
 
@@ -21,7 +21,7 @@ Een klant verwijderen wordt geblokkeerd zolang gekoppelde gegevens bestaan. Indi
 ## Productiegates voor klantgebruik
 
 1. SIP/Asterisk-aansluiting en echte end-to-end beltest.
-2. Onafhankelijke gebruikersaccounts, MFA/rollen en klantlidmaatschappen wanneer meerdere bellers toegang krijgen.
+2. MFA/rollen en klantlidmaatschappen wanneer meerdere bellers toegang krijgen.
 3. Verwerkersafspraken, bewaartermijnen, toegang/auditcontrole en een hersteltest van databaseback-ups.
 4. Paginated API/UI voor grote TAM-datasets: deze eerste versie laadt de werkruimte in één keer; de backend staat maximaal 50.000 records toe.
 5. Persistentie/herstel van nog lopende werksessies bij browsercrash; nu wordt pas bij stoppen een urenrecord vastgelegd.

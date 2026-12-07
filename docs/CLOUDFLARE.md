@@ -1,57 +1,32 @@
 # Deploy op Cloudflare Workers
 
-## GitHub verbinden
-
-Maak bij Cloudflare Workers & Pages een Worker met Git-integratie voor `giannismarleotech/crm-het-verkoopbureau`, branch `main`.
+Deze versie gebruikt een eigen gebruikersnaam/wachtwoord-login via Supabase Auth. Cloudflare Access / Zero Trust is niet nodig.
 
 | Instelling | Waarde |
 | --- | --- |
+| Repository | giannismarleotech/crm-het-verkoopbureau |
+| Branch | main |
 | Root directory | `/` |
 | Build command | `npm run build` |
 | Deploy command | `npm run deploy` |
-| Node | `24` (ook vastgelegd in `.node-version`) |
-| Worker name | `crm-het-verkoopbureau` |
+| Node | 24 |
+| Worker | crm-het-verkoopbureau |
 
-Gebruik Workers, geen Pages static export. De build maakt `dist/server/wrangler.json` inclusief assets. De GitHub-workflow bouwt en valideert zonder accountgeheimen; deze publiceert niet automatisch zelf. Cloudflare's Git-integratie verzorgt de publicatie.
+## Runtimeconfiguratie
 
-## Beveiligde toegang instellen
+`HVB_AUTH_URL`, `HVB_AUTH_KEY` (publishable) en `HVB_BACKEND_URL` staan in wrangler.jsonc. Alleen `HVB_BACKEND_TOKEN` is een Worker Secret. Deze sleutel is op de productie-Worker ingesteld en de hash staat in Supabase; plaintext hoort nooit in GitHub of browserbundels. De Supabase service-role key blijft uitsluitend in Supabase.
 
-1. Maak een Cloudflare Access self-hosted application voor het domein van deze Worker. Bij een workers.dev-domein activeer je Access voor die Worker; bij een eigen domein beveilig je de volledige hostname.
-2. Sta alleen de gewenste e-mailadressen toe met een Allow-policy. Kies je loginprovider of e-mailcode.
-3. Kopieer het teamdomein (bijvoorbeeld `jouwteam.cloudflareaccess.com`) en Application Audience (AUD) naar Worker Settings → Variables and Secrets:
+GitHub Actions test, bouwt en valideert. Cloudflare Builds publiceert na een push op main. `keep_vars` bewaart dashboardvariabelen. De gebundelde Worker-config staat in dist/server/wrangler.json.
 
-| Runtimewaarde | Type | Waarde |
-| --- | --- | --- |
-| `ACCESS_TEAM_DOMAIN` | Text | Je eigen teamdomein, zonder `https://` |
-| `ACCESS_AUD` | Text | AUD van deze Access-applicatie |
-| `HVB_BACKEND_URL` | Text | Al opgenomen in `wrangler.jsonc` |
-| `HVB_BACKEND_TOKEN` | Secret | Nieuwe servercredential, zie hieronder |
+## Accounts
 
-Deze waarden horen bij de Worker-runtime, niet alleen bij build variables. `keep_vars` bewaart dashboardvariabelen bij nieuwe deployments. Zonder correcte configuratie toont de Worker een 503-installatiemelding. Zonder geldige Access-login wordt toegang geweigerd. Ook een directe aanvraag met vervalste gebruikersheaders krijgt geen toegang.
+De login vertaalt een genormaliseerde gebruikersnaam intern naar `<username>@users.hvb.invalid`. Dit is een technische identificatie, geen echte mailbox. Er is geen publieke registratie en geen e-mailherstel voor deze accounts. Nieuwe accounts worden door een beheerder aangemaakt via de Supabase Admin API, met `email_confirm: true` en server-beheerde `app_metadata.hvb_enabled: true`. Gebruikers kunnen die autorisatie niet zelf toevoegen. Het eerste account is aangemaakt; wachtwoorden staan niet in deze repository.
 
-## Eigen backendcredential installeren
+De browser krijgt uitsluitend een Secure, HttpOnly, SameSite=Lax sessiecookie. De Worker controleert iedere beschermde aanvraag opnieuw bij Supabase Auth en overschrijft alle aangeleverde identiteitsheaders. De sessie duurt maximaal een uur; daarna opnieuw aanmelden. Er worden geen refresh tokens opgeslagen. Login- en logout-POSTs vereisen de eigen Origin. Supabase Auth verzorgt wachtwoordhashing en rate limiting. Verwijder `hvb_enabled` om toegang direct te blokkeren bij de volgende aanvraag.
 
-De Supabase-backend is al aanwezig op project `nyeovdpntczfsnykyhrv`. Gebruik geen Supabase service-role key in Cloudflare of browsercode. De Worker heeft zijn eigen servercredential nodig.
+Elke gebruiker heeft een eigen werkruimte onder `supabase:<user-id>`. Medewerkerfiches zijn nog geen gedeelde accounts of rollen. Bestaande ChatGPT-/Access-werkruimtes worden niet automatisch overgezet. De database bevatte bij deze overschakeling geen CRM-records.
 
-Na de eerste Worker-deployment, op je eigen computer met Node 24:
-
-```sh
-npm ci
-npx wrangler login
-node scripts/provision-worker-key.mjs
-```
-
-Het script genereert een willekeurige sleutel en stuurt deze via stdin rechtstreeks naar Wrangler Secrets. Het toont alleen SQL met een SHA-256-hash. Voer die SQL uit in de SQL Editor van het bovengenoemde Supabase-project. Er wordt een nieuwe sleutel toegevoegd; bestaande hosting blijft werken. Bewaar geen plaintext credential in GitHub of screenshots. Als de SQL niet is uitgevoerd, weigert de backend deze nieuwe sleutel.
-
-## Controleren
-
-- Open je beveiligde Worker-URL en log in via Access.
-- Schakel van voorbeeldgegevens naar eigen gegevens. Maak een testklant, herlaad en controleer of deze blijft bestaan. Verwijder vervolgens je testklant.
-- De voorbeeldmodus schrijft uitsluitend naar werkgeheugen. Live gegevens staan in Supabase.
-- Gebruikers hebben afzonderlijke werkruimtes. Medewerkerfiches zijn nog geen gedeelde rollen of accountuitnodigingen.
-- De nieuwe Access-identiteit verschilt van de oorspronkelijke ChatGPT-identiteit. Bestaande gegevens op de oorspronkelijke Sites-publicatie verschijnen daardoor niet automatisch in deze werkruimte. Een eventuele eigenaarmigratie moet expliciet worden uitgevoerd met een backup en verificatie van beide identiteiten.
-
-## Lokale controles
+## Testen
 
 ```sh
 npm ci
@@ -61,4 +36,8 @@ npm run build
 npm run deploy:check
 ```
 
-`npm run dev` laat de voorbeeldinterface zien; echte API-aanvragen krijgen lokaal geen nagebootste identiteit. `npm run deploy:check` controleert de volledige Worker zonder te publiceren. SIP-telefonie vereist nog een provider; de browserbelknop blijft uitgeschakeld tot de integratie echt beschikbaar is.
+`npm run dev` laat de voorbeeldinterface zien; echte API-aanvragen krijgen lokaal geen nagebootste identiteit. De productieversie opent standaard eigen gegevens. Voorbeeldgegevens zijn optioneel en uitsluitend tijdelijk in het geheugen. `npm run deploy:check` publiceert niets.
+
+Test na wijzigingen: anonieme API geeft 401, verkeerd wachtwoord geeft 401, login zet een beveiligde cookie, eigen gegevens kunnen worden opgeslagen en opnieuw geladen, uitloggen verwijdert de cookie. Stop lopende urenregistratie voor uitloggen.
+
+SIP-telefonie vereist nog een provider; de browserbelknop blijft uitgeschakeld tot de integratie echt beschikbaar is. Wachtwoordherstel verloopt voorlopig via de beheerder.

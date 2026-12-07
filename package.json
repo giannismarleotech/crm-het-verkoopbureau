@@ -10,7 +10,7 @@
     "build": "vinext build",
     "start": "wrangler dev --config dist/server/wrangler.json",
     "db:generate": "drizzle-kit generate",
-    "test": "node --experimental-strip-types scripts/test-domain.mjs && node scripts/test-api.mjs && node scripts/test-access.mjs",
+    "test": "node --experimental-strip-types scripts/test-domain.mjs && node scripts/test-api.mjs && node scripts/test-session.mjs",
     "deploy": "wrangler deploy --config dist/server/wrangler.json",
     "check": "tsc --noEmit",
     "deploy:check": "wrangler deploy --dry-run --config dist/server/wrangler.json"

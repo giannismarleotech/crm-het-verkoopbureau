@@ -1,5 +1,5 @@
 import handler from 'vinext/server/fetch-handler';
-import {authorizeRequest} from './access';
+import {loginGate} from './session';
 export default {
  async fetch(request:Request,env:Cloudflare.Env,ctx:ExecutionContext){
   if(import.meta.env.DEV){
@@ -7,7 +7,7 @@ export default {
    for(const name of [...headers.keys()])if(name.startsWith('oai-authenticated-user-'))headers.delete(name);
    return handler.fetch(new Request(request,{headers}),env,ctx);
   }
-  const authorized=await authorizeRequest(request,env);
+  const authorized=await loginGate(request,env);
   if(authorized instanceof Response)return authorized;
   const response=await handler.fetch(authorized,env,ctx);
   const headers=new Headers(response.headers);

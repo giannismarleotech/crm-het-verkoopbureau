@@ -4,7 +4,7 @@ Eigen CRM en outboundwerkplek, in de huisstijl van https://hetverkoopbureau.be/.
 
 ## Cloudflare Workers
 
-Deze GitHub-versie is zelfstandig deploybaar met Cloudflare Workers en Cloudflare Access. Zie [de installatiehandleiding](docs/CLOUDFLARE.md). GitHub Actions controleert TypeScript, tests, productiebuild en Wrangler dry-run.
+Deze GitHub-versie is zelfstandig deploybaar met Cloudflare Workers en Supabase Auth. Zie [de installatiehandleiding](docs/CLOUDFLARE.md). GitHub Actions controleert TypeScript, tests, productiebuild en Wrangler dry-run.
 
 ## Beschikbaar
 
@@ -29,11 +29,11 @@ Deze GitHub-versie is zelfstandig deploybaar met Cloudflare Workers en Cloudflar
 
 Browsertelefonie, inkomende gesprekken/screen-pop, automatische technische oproepevents en kostenmeting vragen nog een SIP-provider en Asterisk/WebRTC-server. De belknop is daarom expliciet uitgeschakeld. De microfoontest is uitsluitend een apparaattest.
 
-Teamfiches zijn geen accounts: medewerkersuitnodigingen, gedeelde rollen en campagneautorisatie voor meerdere bellers zijn nog niet geactiveerd. De huidige applicatie is een persoonlijke werkplek per geverifieerde Cloudflare Access-identiteit. Geplande rapportverzending, geautomatiseerde back-ups/hersteltests en externe CRM-integraties staan nog open. Geen AI, opname, automatische dialer of externe mailverzending.
+Teamfiches zijn geen accounts: medewerkersuitnodigingen, gedeelde rollen en campagneautorisatie voor meerdere bellers zijn nog niet geactiveerd. De huidige applicatie is een persoonlijke werkplek per geverifieerde Supabase Auth-identiteit. Geplande rapportverzending, geautomatiseerde back-ups/hersteltests en externe CRM-integraties staan nog open. Geen AI, opname, automatische dialer of externe mailverzending.
 
 ## Architectuur en gegevens
 
-React 19 + TypeScript + Vinext op Cloudflare Workers. UI in `app/workspace.tsx`, domeinregels in `app/model.ts`. Serverroutes autoriseren iedere aanvraag op basis van de door de Worker cryptografisch geverifieerde Cloudflare Access-identiteit. `app/store.ts` kiest de externe Supabase-backend wanneer `HVB_BACKEND_URL` is ingesteld; de D1-adapter is alleen een lokale ontwikkel-/testfallback.
+React 19 + TypeScript + Vinext op Cloudflare Workers. UI in `app/workspace.tsx`, domeinregels in `app/model.ts`. Serverroutes autoriseren iedere aanvraag op basis van de door de Worker door Supabase Auth geverifieerde identiteit. `app/store.ts` kiest de externe Supabase-backend wanneer `HVB_BACKEND_URL` is ingesteld; de D1-adapter is alleen een lokale ontwikkel-/testfallback.
 
 Supabase-project: `nyeovdpntczfsnykyhrv` (EU). PostgreSQL-tabellen `hvb_records`, `hvb_audit`, `hvb_backend_keys`. RLS staat aan; anon/authenticated hebben geen tabeltoegang. Alleen de server-side Edge Function werkt met de ingebouwde service role. Browsercode ontvangt nooit een service key of backendtoken.
 
@@ -54,14 +54,14 @@ node --experimental-strip-types scripts/test-domain.mjs
 node scripts/test-api.mjs
 ```
 
-De repository bevat package-lock.json. Deze repository gebruikt een zelfstandige Wrangler-configuratie; de oorspronkelijke Sites-publicatie wordt hierdoor niet aangepast. De database-migratie staat in `supabase/migrations`; de D1-testmigratie staat in `drizzle`. De lokale ontwikkelpreview toont voorbeeldgegevens; productiedata vereist geverifieerde Cloudflare Access-identiteit.
+De repository bevat package-lock.json. Deze repository gebruikt een zelfstandige Wrangler-configuratie; de oorspronkelijke Sites-publicatie wordt hierdoor niet aangepast. De database-migratie staat in `supabase/migrations`; de D1-testmigratie staat in `drizzle`. De lokale ontwikkelpreview toont voorbeeldgegevens; productiedata vereist geverifieerde Supabase Auth-identiteit.
 
 ## Runtimeconfiguratie
 
 Alleen server-side:
 
-- `ACCESS_TEAM_DOMAIN`: teamdomein zonder https://.
-- `ACCESS_AUD`: audience van je Access-applicatie.
+- `HVB_AUTH_URL`: Supabase-project-URL.
+- `HVB_AUTH_KEY`: publishable key (geen geheime service key).
 - `HVB_BACKEND_URL`: Supabase Edge Function URL.
 - `HVB_BACKEND_TOKEN`: geheime, uitsluitend server-side sleutel. Niet in GitHub of browserbundels zetten.
 

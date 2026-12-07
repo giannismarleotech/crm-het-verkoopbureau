@@ -9,6 +9,8 @@
   "preview_urls": false,
   "observability": {"enabled": true},
   "vars": {
+    "HVB_AUTH_URL": "https://nyeovdpntczfsnykyhrv.supabase.co",
+    "HVB_AUTH_KEY": "sb_publishable_Mjns0-FzPCvoxy-o9oGvJQ_4MTuPWS2",
     "HVB_BACKEND_URL": "https://nyeovdpntczfsnykyhrv.supabase.co/functions/v1/hvb-backend"
   }
 }
