@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {eligible,weekOf,demoRows} from '../app/model.ts';
+assert.deepEqual(weekOf(new Date('2027-01-01T12:00:00Z')),{year:2026,week:53});
+assert.deepEqual(weekOf(new Date('2026-12-07T12:00:00Z')),{year:2026,week:50});
+const p={id:'p',kind:'prospect',clientId:'c',data:{}};
+assert.equal(eligible({...p,data:{blocked:true}},[]),false);
+assert.equal(eligible(p,[1,2,3].map(i=>({id:String(i),kind:'call',clientId:'c',data:{prospectId:'p'}}))),false);
+assert.equal(eligible(p,[{id:'a',kind:'call',clientId:'c',data:{prospectId:'p',date:new Date().toISOString(),results:['Geen interesse']}}]),false);
+assert.equal(eligible(p,[],{maxAttempts:3}),true);
+assert.ok(demoRows().filter(r=>r.kind==='prospect').some(p=>eligible(p,demoRows().filter(r=>r.kind==='call'))));
+console.log('PASS: ISO weeks, blocking, maximum attempts, rejection cooldown and usable demo queue');
