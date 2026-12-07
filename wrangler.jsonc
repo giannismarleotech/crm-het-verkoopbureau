@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "crm-het-verkoopbureau",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-05-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "keep_vars": true,
+  "preview_urls": false,
+  "observability": {"enabled": true},
+  "vars": {
+    "HVB_BACKEND_URL": "https://nyeovdpntczfsnykyhrv.supabase.co/functions/v1/hvb-backend"
+  }
+}

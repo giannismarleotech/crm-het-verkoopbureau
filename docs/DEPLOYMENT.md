@@ -1,10 +1,8 @@
 # Installatie, beheer en overdracht
 
-## Huidige privéhosting
+## Zelfstandige Workers-hosting
 
-De Sites-manifest `.openai/hosting.json` bevat alleen projectidentiteit en ontwikkel-D1-binding. De native hosting stelt de beveiligde omgevingsvariabelen in. Publiceren vereist een productiebuild en het normale Sites save/deploy-proces. De source repository bevat geen runtimegeheimen of database-inhoud.
-
-De server vertrouwt de `oai-authenticated-user-id` / `oai-authenticated-user-email` headers uitsluitend achter de private Sites-authenticatieproxy. Zet de Worker **niet rechtstreeks openbaar** zonder een eigen authenticatie- en lidmaatschapslaag die zelf identiteit vaststelt en deze headers verwijdert/overschrijft. Zelfstandige hosting is dus een vervolgstap, geen simpele DNS-wijziging.
+Volg [CLOUDFLARE.md](CLOUDFLARE.md). Deze GitHub-versie verifieert Cloudflare Access JWTs en overschrijft identiteitsheaders. De oorspronkelijke private Sites-publicatie staat hier los van.
 
 ## Supabase
 
@@ -16,17 +14,9 @@ Bij overdracht: maak een nieuwe cryptografisch willekeurige sleutel, schrijf de 
 
 Een klant verwijderen wordt geblokkeerd zolang gekoppelde gegevens bestaan. Individuele verwijderingen verwijderen niet automatisch de gehele historische relatie; voor een AVG-verwijderverzoek moeten ook bijbehorende gesprekken, notities, opvolgingen, rapportteksten en bewaartermijnen worden beoordeeld. CSV-export is geen volledige disaster-recovery-back-up.
 
-## Lokale D1-fallback
+## Lokale controle
 
-Zonder HVB_BACKEND_URL gebruikt de ontwikkelversie D1. Bouw de app, voer de lokale migratie uit en start de preview:
-
-```sh
-npm run build
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_spicy_pyro.sql
-npm run dev
-```
-
-Gebruik voor lokale API-tests uitsluitend gesimuleerde identiteiten. De echte productie-identiteit wordt nooit in een browserformulier ingevuld. `scripts/test-api.mjs` gebruikt een wegwerp SQLite database en gemockte identiteit.
+`npm ci`, `npm run check`, `npm test`, `npm run build`, `npm run deploy:check`. `npm run dev` biedt alleen de voorbeeldmodus; er worden geen echte identiteiten gesimuleerd. De API-tests gebruiken een wegwerp SQLite database en gemockte identiteit.
 
 ## Productiegates voor klantgebruik
 

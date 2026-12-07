@@ -1,0 +1,4 @@
+# Local-only secrets. Never commit a populated .dev.vars.
+ACCESS_TEAM_DOMAIN=your-team.cloudflareaccess.com
+ACCESS_AUD=your-access-application-audience
+HVB_BACKEND_TOKEN=your-server-only-backend-token

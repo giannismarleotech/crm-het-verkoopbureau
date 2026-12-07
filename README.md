@@ -2,8 +2,16 @@
 
 Eigen CRM en outboundwerkplek, in de huisstijl van https://hetverkoopbureau.be/. Nederlandstalig en responsive. Broncode voor de eerste operationele versie; het is nog geen volledig aangesloten telefooncentrale.
 
+## Cloudflare Workers
+
+Deze GitHub-versie is zelfstandig deploybaar met Cloudflare Workers en Cloudflare Access. Zie [de installatiehandleiding](docs/CLOUDFLARE.md). GitHub Actions controleert TypeScript, tests, productiebuild en Wrangler dry-run.
+
 ## Beschikbaar
 
+- Visuele pipeline met versleepbare prospecten, fases en ingeschatte opportuniteitswaarde.
+- Dagplanning met open en achterstallige opvolgingen; marktoverzicht van je eigen database.
+- Klantdossiers met gekoppelde campagnes, contacten, opvolgingen en resultaten.
+- Datum-, medewerker- en resultaatfilters; exports volgen de zichtbare selectie.
 - Klanten en campagnes, afzonderlijke prospectendatabases en klantselectie.
 - Prospectfiches met contactgegevens, prioriteit, notities en belhistoriek.
 - Excel (.xlsx) / CSV-import met kolomkoppeling en duplicaatdetectie. Bestaande contacten worden overgeslagen en nooit blind overschreven.
@@ -21,11 +29,11 @@ Eigen CRM en outboundwerkplek, in de huisstijl van https://hetverkoopbureau.be/.
 
 Browsertelefonie, inkomende gesprekken/screen-pop, automatische technische oproepevents en kostenmeting vragen nog een SIP-provider en Asterisk/WebRTC-server. De belknop is daarom expliciet uitgeschakeld. De microfoontest is uitsluitend een apparaattest.
 
-Teamfiches zijn geen accounts: medewerkersuitnodigingen, gedeelde rollen en campagneautorisatie voor meerdere bellers zijn nog niet geactiveerd. De huidige applicatie is een owner-private werkplek met ChatGPT-login. Zelfstandige login op eigen hosting, geplande rapportverzending, geautomatiseerde back-ups/hersteltests en externe CRM-integraties staan nog open. Geen AI, opname, automatische dialer of externe mailverzending.
+Teamfiches zijn geen accounts: medewerkersuitnodigingen, gedeelde rollen en campagneautorisatie voor meerdere bellers zijn nog niet geactiveerd. De huidige applicatie is een persoonlijke werkplek per geverifieerde Cloudflare Access-identiteit. Geplande rapportverzending, geautomatiseerde back-ups/hersteltests en externe CRM-integraties staan nog open. Geen AI, opname, automatische dialer of externe mailverzending.
 
 ## Architectuur en gegevens
 
-React 19 + TypeScript + Vinext op Cloudflare Workers. UI in `app/workspace.tsx`, domeinregels in `app/model.ts`. Serverroutes autoriseren iedere aanvraag op basis van de door de private hosting aangeleverde identiteit. `app/store.ts` kiest de externe Supabase-backend wanneer `HVB_BACKEND_URL` is ingesteld; de D1-adapter is alleen een lokale ontwikkel-/testfallback.
+React 19 + TypeScript + Vinext op Cloudflare Workers. UI in `app/workspace.tsx`, domeinregels in `app/model.ts`. Serverroutes autoriseren iedere aanvraag op basis van de door de Worker cryptografisch geverifieerde Cloudflare Access-identiteit. `app/store.ts` kiest de externe Supabase-backend wanneer `HVB_BACKEND_URL` is ingesteld; de D1-adapter is alleen een lokale ontwikkel-/testfallback.
 
 Supabase-project: `nyeovdpntczfsnykyhrv` (EU). PostgreSQL-tabellen `hvb_records`, `hvb_audit`, `hvb_backend_keys`. RLS staat aan; anon/authenticated hebben geen tabeltoegang. Alleen de server-side Edge Function werkt met de ingebouwde service role. Browsercode ontvangt nooit een service key of backendtoken.
 
@@ -35,7 +43,7 @@ De Supabase advisor meldt informatief RLS zonder client policies: dit is hier be
 
 ## Ontwikkelen
 
-Node 24 (minimaal Node 22.13 voor framework; tests gebruiken node:sqlite).
+Node 24; tests gebruiken node:sqlite.
 
 ```sh
 npm ci
@@ -46,12 +54,14 @@ node --experimental-strip-types scripts/test-domain.mjs
 node scripts/test-api.mjs
 ```
 
-De repository bevat package-lock.json. Houd framework/buildhelpers en de Sites-integratie intact voor de huidige hosting. De database-migratie staat in `supabase/migrations`; de D1-testmigratie staat in `drizzle`. Voor een lokale D1-preview: bouw eerst en voer de Drizzle SQL uit met Wrangler tegen `.wrangler/state`, zoals beschreven in `docs/DEPLOYMENT.md`.
+De repository bevat package-lock.json. Deze repository gebruikt een zelfstandige Wrangler-configuratie; de oorspronkelijke Sites-publicatie wordt hierdoor niet aangepast. De database-migratie staat in `supabase/migrations`; de D1-testmigratie staat in `drizzle`. De lokale ontwikkelpreview toont voorbeeldgegevens; productiedata vereist geverifieerde Cloudflare Access-identiteit.
 
 ## Runtimeconfiguratie
 
 Alleen server-side:
 
+- `ACCESS_TEAM_DOMAIN`: teamdomein zonder https://.
+- `ACCESS_AUD`: audience van je Access-applicatie.
 - `HVB_BACKEND_URL`: Supabase Edge Function URL.
 - `HVB_BACKEND_TOKEN`: geheime, uitsluitend server-side sleutel. Niet in GitHub of browserbundels zetten.
 
