@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {validateFinance,monthStats} from '../app/finance-model.ts';
+const base={name:'Service',date:'2026-12-08',amountCents:10000,number:'F-1',status:'Open',due:'2026-12-31',vat:21};
+assert.throws(()=>validateFinance('invoice',{...base,amountCents:-1}));
+assert.throws(()=>validateFinance('invoice',{...base,date:'2026-02-30'}));
+assert.throws(()=>validateFinance('invoice',{...base,due:'2026-11-30'}));
+assert.throws(()=>validateFinance('goal',{month:'2026-13',amountCents:1}));
+assert.equal(validateFinance('invoice',{...base,total:999}).total,undefined);
+const r=(kind,data)=>({kind,id:crypto.randomUUID(),clientId:'',data});
+const rows=[r('goal',{month:'2026-12',amountCents:50000}),r('invoice',base),r('invoice',{...base,status:'Concept'}),r('invoice',{...base,status:'Geannuleerd'}),r('quote',{...base,status:'Geaccepteerd'}),r('revenue',{...base,amountCents:5000}),r('invoice',{...base,date:'2026-11-08'})];
+assert.deepEqual(monthStats(rows,'2026-12'),{manual:5000,billed:10000,paid:0,total:15000,target:50000,remaining:35000,percent:30});
+console.log('Finance: validation, month boundaries and revenue exclusions passed.');
