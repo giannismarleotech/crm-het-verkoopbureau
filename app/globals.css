@@ -208,3 +208,24 @@ input::placeholder, textarea::placeholder { color: #667568; opacity: 1; }
 .iphone-dial p { max-width: 470px; margin-inline:auto; }
 .iphone-dial .danger { color: #9c2929; }
 .iphone-dial small { display:block; margin-top:12px; color:#596b5f; }
+
+.campaign-workspace { display:grid; gap:20px; }
+.campaign-tabs { display:flex; gap:8px; flex-wrap:wrap; }
+.campaign-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:12px; margin:16px 0; }
+.campaign-metrics > div { background:#f3f5ef; border:1px solid #dfe5dc; border-radius:12px; padding:16px; display:grid; gap:8px; color:#123f40; overflow-wrap:anywhere; }
+.campaign-metrics small { color:#52675d; }
+.campaign-metrics b { font-size:22px; }
+.campaign-mapping { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.campaign-desk { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(230px,.8fr); gap:18px; align-items:start; }
+.campaign-desk .settings-card { min-width:0; }
+.campaign-notes { white-space:pre-wrap; overflow-wrap:anywhere; }
+.campaign-script { display:flex; gap:8px; flex-wrap:wrap; }
+.campaign-script p { width:100%; min-height:100px; white-space:pre-wrap; }
+.campaign-contact { display:grid; gap:6px; width:100%; text-align:left; padding:14px; margin:8px 0; color:#123f40; background:#f3f5ef; border:1px solid #dfe5dc; border-radius:10px; transition:background .18s,transform .18s; }
+.campaign-contact:hover { background:#e9dfc3; transform:translateX(3px); }
+.campaign-review { max-height:85dvh; overflow:auto; max-width:900px; width:min(900px,95vw); }
+.campaign-review pre { max-height:280px; overflow:auto; white-space:pre-wrap; font-size:12px; }
+@media(max-width:1200px){.campaign-desk { grid-template-columns:1fr 1fr; }.campaign-desk > :last-child { grid-column:1/-1; }}
+@media(max-width:700px){.campaign-desk,.campaign-mapping { grid-template-columns:1fr; }.campaign-tabs .btn { flex:1 1 40%; }.campaign-desk > :last-child { grid-column:auto; }}
+@media(prefers-reduced-motion:reduce){.campaign-contact {transition:none}.campaign-contact:hover{transform:none}}
+@media(max-width:480px){.topbar .breadcrumb>strong{display:none}.topbar .breadcrumb{min-width:0}.topbar .top-actions{gap:8px}.campaign-workspace{min-width:0}.campaign-review pre{white-space:pre-wrap;overflow-wrap:anywhere}}

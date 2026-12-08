@@ -1,10 +1,5 @@
 name: iPhone app build
 on:
-  push:
-    branches: [main]
-    paths: ['ios/**', '.github/workflows/iphone.yml']
-  pull_request:
-    paths: ['ios/**', '.github/workflows/iphone.yml']
   workflow_dispatch:
 permissions:
   contents: read

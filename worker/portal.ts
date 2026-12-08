@@ -1,7 +1,7 @@
 import {seal,unseal,type IntegrationEnv} from './integrations';
 const headers={'Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'};
 const json=(v:unknown,status=200)=>Response.json(v,{status,headers});
-export async function remote(env:IntegrationEnv,owner:string,action:string,extra:any={}){const r=await fetch(env.HVB_BACKEND_URL!,{method:'POST',headers:{Authorization:'Bearer '+env.HVB_BACKEND_TOKEN,'Content-Type':'application/json'},body:JSON.stringify({owner,action,...extra}),signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error('Opslaan of laden mislukt. Vernieuw en probeer opnieuw.');return r.json() as any}
+export async function remote(env:IntegrationEnv,owner:string,action:string,extra:any={}){const r=await fetch(env.HVB_BACKEND_URL!,{method:'POST',headers:{Authorization:'Bearer '+env.HVB_BACKEND_TOKEN,'Content-Type':'application/json'},body:JSON.stringify({owner,action,...extra}),signal:AbortSignal.timeout(20000)});if(!r.ok){const error:any=await r.json().catch(()=>({}));throw Error(typeof error.error==='string'?error.error:'Opslaan of laden mislukt. Vernieuw en probeer opnieuw.');}return r.json() as any}
 const text=(v:unknown,max=250)=>typeof v==='string'?v.trim().slice(0,max):'';
 export async function portal(request:Request,env:IntegrationEnv,admin=false):Promise<Response|null>{
  const url=new URL(request.url),path=url.pathname;if(admin?!path.startsWith('/api/client-portals'):!path.startsWith('/api/portal/'))return null;

@@ -6,7 +6,7 @@ globalThis.fetch=async(url,init)=>{if(url==='https://auth.example/auth/v1/user')
 function req(path,method='GET',body,headers={}){return new Request(origin+path,{method,headers:{Origin:origin,...headers},body:body===undefined?undefined:typeof body==='string'?body:JSON.stringify(body)})}
 const rpc=(method,params={},token='')=>mcp(req('/mcp','POST',{jsonrpc:'2.0',id:1,method,params},token?{Authorization:'Bearer '+token}:{}),env);
 try{
-assert.equal((await rpc('tools/call',{name:'get_profile'})).status,401);assert.equal((await rpc('initialize')).status,200);assert.equal((await (await rpc('tools/list')).json()).result.tools.length,6);
+assert.equal((await rpc('tools/call',{name:'get_profile'})).status,401);assert.equal((await rpc('initialize')).status,200);assert.equal((await (await rpc('tools/list')).json()).result.tools.length,9);
 const batch=await mcp(req('/mcp','POST',[{jsonrpc:'2.0',id:10,method:'initialize',params:{}},{jsonrpc:'2.0',method:'notifications/initialized'},{jsonrpc:'2.0',id:11,method:'tools/list'}]),env);assert.equal(batch.status,200);assert.deepEqual((await batch.json()).map(r=>r.id),[10,11]);
 assert.equal((await mcp(req('/oauth/register','POST',{redirect_uris:['https://evil.example']}),env)).status,400);
 const verifier='a'.repeat(43),challenge=Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))).toString('base64url');
