@@ -1,4 +1,5 @@
 import handler from 'vinext/server/fetch-handler';
+import {integrations} from './integrations';
 import {loginGate} from './session';
 export default {
  async fetch(request:Request,env:Cloudflare.Env,ctx:ExecutionContext){
@@ -9,7 +10,8 @@ export default {
   }
   const authorized=await loginGate(request,env);
   if(authorized instanceof Response)return authorized;
-  const response=await handler.fetch(authorized,env,ctx);
+  const integration=await integrations(authorized,env);
+  const response=integration||await handler.fetch(authorized,env,ctx);
   const headers=new Headers(response.headers);
   headers.set('Cache-Control','private, no-store');
   headers.set('X-Content-Type-Options','nosniff');

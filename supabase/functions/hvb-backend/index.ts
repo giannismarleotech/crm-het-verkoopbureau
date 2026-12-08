@@ -13,9 +13,17 @@ Deno.serve(async(request:Request)=>{
  const keys=await rest('hvb_backend_keys?select=id&enabled=eq.true&token_hash=eq.'+hash);
  if(!Array.isArray(keys)||keys.length!==1)return respond({error:'Unauthorized'},401);
  const text=await request.text();if(text.length>2500000)return respond({error:'Payload too large'},413);
- const {action,owner,ops}=JSON.parse(text);
+ const {action,owner,ops,provider,label,secret}=JSON.parse(text);
  if(typeof owner!=='string'||!owner||owner.length>250)return respond({error:'Invalid owner'},400);
  const ownerQuery=encodeURIComponent(owner);
+ if(['connection_get','connection_put','connection_delete'].includes(action)){
+  if(!['gmail','openai'].includes(provider))return respond({error:'Invalid provider'},400);
+  const path='hvb_connections?owner=eq.'+ownerQuery+'&provider=eq.'+provider;
+  if(action==='connection_get'){const found=await rest(path+'&select=label,secret,updated_at');return respond({connection:found[0]||null});}
+  if(action==='connection_put'&&(typeof secret!=='string'||secret.length>16000||typeof label!=='string'||label.length>250))return respond({error:'Invalid connection'},400);
+  const response=await fetch(projectUrl+'/rest/v1/'+(action==='connection_put'?'hvb_connections?on_conflict=owner,provider':path),{method:action==='connection_put'?'POST':'DELETE',headers:{apikey:serviceKey,Authorization:'Bearer '+serviceKey,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:action==='connection_put'?JSON.stringify({owner,provider,label,secret,updated_at:new Date().toISOString()}):undefined});
+  if(!response.ok)throw Error('Connection operation failed');return respond({ok:true});
+ }
  if(action==='list'){
   const records=[];let start=0;
   while(true){const page=await rest(`hvb_records?owner=eq.${ownerQuery}&order=updated_at.desc,id.asc&limit=1000&offset=${start}`);records.push(...page.map((r:any)=>({id:r.id,kind:r.kind,clientId:r.client_id,data:r.data,version:r.version})));if(page.length<1000)break;start+=1000;if(start>50000)throw Error('Workspace exceeds current pagination limit');}

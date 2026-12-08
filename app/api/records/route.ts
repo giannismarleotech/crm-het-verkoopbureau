@@ -1,7 +1,7 @@
 import {listRecords,listAudit,mutate,Mutation} from '../../store';
 import { z } from 'zod';
 import { getChatGPTUser } from '../../chatgpt-auth';
-const kinds=['client','campaign','prospect','list','followup','call','script','time','employee','settings','report'] as const;
+const kinds=['client','campaign','prospect','list','followup','call','script','time','employee','settings','report','task'] as const;
 const input=z.object({id:z.string().min(1).max(100).optional(),kind:z.enum(kinds),clientId:z.string().max(100).default(''),data:z.record(z.unknown()),version:z.number().int().optional()});
 const json=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
 async function identity(){return (await getChatGPTUser())?.userId;}
@@ -21,9 +21,10 @@ async function write(request:Request){
  existing.filter(r=>r.kind==='prospect').forEach(r=>key(r.data,r.clientId).forEach(k=>keys.add(k)));
  const writes:Mutation[]=[];const saved:any[]=[];let skipped=0;const now=new Date().toISOString();
  for(const row of parsed){
-  if(row.kind!=='client'&&row.kind!=='settings'&&row.kind!=='employee'&&(!row.clientId||map.get(row.clientId)?.kind!=='client'))return json({error:'Selecteer een bestaande klant.'},400);
+  if(row.kind!=='client'&&row.kind!=='settings'&&row.kind!=='employee'&&!(row.kind==='task'&&!row.clientId)&&(!row.clientId||map.get(row.clientId)?.kind!=='client'))return json({error:'Selecteer een bestaande klant.'},400);
   if(['client','campaign','list','script','employee'].includes(row.kind)&&!(row.data.name as string)?.trim())return json({error:'Naam is verplicht.'},400);
   if(row.kind==='prospect'&&!(row.data.company as string)?.trim())return json({error:'Bedrijfsnaam is verplicht.'},400);
+  if(row.kind==='task'){const d=row.data;if(typeof d.name!=='string'||!d.name.trim()||d.name.length>180||!['Te doen','Bezig','Afgerond'].includes(String(d.status))||!['Laag','Normaal','Hoog'].includes(String(d.priority))||(d.due&&!/^\d{4}-\d{2}-\d{2}$/.test(String(d.due))))return json({error:'Controleer de taak, prioriteit en deadline.'},400);}
   const old=row.id?map.get(row.id):undefined;
   if(row.id&&!old)return json({error:'Gegeven bestaat niet.'},404);
   if(old&&(old.kind!==row.kind||old.clientId!==row.clientId))return json({error:'Type of klant wijzigen is niet toegestaan.'},400);

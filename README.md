@@ -6,6 +6,10 @@ Eigen CRM en outboundwerkplek, in de huisstijl van https://hetverkoopbureau.be/.
 
 Deze GitHub-versie is zelfstandig deploybaar met Cloudflare Workers en Supabase Auth. Zie [de installatiehandleiding](docs/CLOUDFLARE.md). GitHub Actions controleert TypeScript, tests, productiebuild en Wrangler dry-run.
 
+## Nieuwe werkplekfuncties
+
+Takenbord en takenlijst, persoonlijke en klanttaken, deadlines, prioriteiten en dashboardfocus. Koppelingenpagina voor Gmail OAuth en een ingebouwde OpenAI-assistent met te beoordelen taakvoorstellen. Externe koppelingen worden pas actief na eigen configuratie/toestemming; zie [INTEGRATIONS.md](docs/INTEGRATIONS.md).
+
 ## Beschikbaar
 
 - Visuele pipeline met versleepbare prospecten, fases en ingeschatte opportuniteitswaarde.
@@ -29,7 +33,7 @@ Deze GitHub-versie is zelfstandig deploybaar met Cloudflare Workers en Supabase 
 
 Browsertelefonie, inkomende gesprekken/screen-pop, automatische technische oproepevents en kostenmeting vragen nog een SIP-provider en Asterisk/WebRTC-server. De belknop is daarom expliciet uitgeschakeld. De microfoontest is uitsluitend een apparaattest.
 
-Teamfiches zijn geen accounts: medewerkersuitnodigingen, gedeelde rollen en campagneautorisatie voor meerdere bellers zijn nog niet geactiveerd. De huidige applicatie is een persoonlijke werkplek per geverifieerde Supabase Auth-identiteit. Geplande rapportverzending, geautomatiseerde back-ups/hersteltests en externe CRM-integraties staan nog open. Geen AI, opname, automatische dialer of externe mailverzending.
+Teamfiches zijn geen accounts: medewerkersuitnodigingen, gedeelde rollen en campagneautorisatie voor meerdere bellers zijn nog niet geactiveerd. De huidige applicatie is een persoonlijke werkplek per geverifieerde Supabase Auth-identiteit. Geplande rapportverzending, geautomatiseerde back-ups/hersteltests en externe CRM-integraties staan nog open. Geen opname, automatische dialer of externe mailverzending. De AI-assistent vereist een eigen OpenAI API-key.
 
 ## Architectuur en gegevens
 

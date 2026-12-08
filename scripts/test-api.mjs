@@ -21,5 +21,10 @@ assert.equal((await send(calls,'POST',{...payload,due:'2026-12-10T12:00'})).stat
 const updated=logged.records.find(r=>r.kind==='prospect');const blocked=await send(calls,'POST',{...payload,version:updated.version,results:['Niet meer contacteren']});assert.equal(blocked.status,200);
 assert.equal((await send(calls,'POST',{...payload,version:updated.version+1,results:['Niet opgenomen']})).status,400);
 assert.equal((await send(records,'DELETE',{id:c.id})).status,409);
-globalThis.__hvbUser={userId:'other',email:'other@example.com'};assert.equal((await send(records,'GET')).records.length,0);assert.equal((await send(records,'PUT',p)).status,400); // client validation also enforces ownership
+const task=(await send(records,'POST',{kind:'task',clientId:'',data:{name:'Prepare call',status:'Te doen',priority:'Hoog',due:'2026-12-10'}})).records[0];assert.ok(task);
+assert.equal((await send(records,'POST',{kind:'task',clientId:'',data:{name:'',status:'wrong',priority:'Hoog'}})).status,400);
+assert.equal((await send(records,'POST',{kind:'task',clientId:'wrong',data:{name:'No access',status:'Te doen',priority:'Hoog'}})).status,400);
+assert.equal((await send(records,'PUT',{...task,data:{...task.data,status:'Afgerond'}})).status,200);
+assert.equal((await send(records,'PUT',{...task,data:{...task.data,status:'Bezig'}})).status,409);
+globalThis.__hvbUser={userId:'other',email:'other@example.com'};assert.equal((await send(records,'GET')).records.length,0);assert.equal((await send(records,'PUT',p)).status,400);assert.equal((await send(records,'PUT',task)).status,404); // client validation also enforces ownership
 console.log('PASS: authentication, tenant isolation, duplicate import, stale updates, required callback, atomic call+followup, repeat-submit prevention, do-not-contact, linked-client deletion');

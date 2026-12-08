@@ -45,3 +45,5 @@ yarn-error.log*
 .DS_Store
 
 !.dev.vars.example
+
+/supabase/.temp/
