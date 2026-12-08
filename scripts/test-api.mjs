@@ -28,3 +28,8 @@ assert.equal((await send(records,'PUT',{...task,data:{...task.data,status:'Afger
 assert.equal((await send(records,'PUT',{...task,data:{...task.data,status:'Bezig'}})).status,409);
 globalThis.__hvbUser={userId:'other',email:'other@example.com'};assert.equal((await send(records,'GET')).records.length,0);assert.equal((await send(records,'PUT',p)).status,400);assert.equal((await send(records,'PUT',task)).status,404); // client validation also enforces ownership
 console.log('PASS: authentication, tenant isolation, duplicate import, stale updates, required callback, atomic call+followup, repeat-submit prevention, do-not-contact, linked-client deletion');
+
+const clientsImport=await send(records,'POST',[{kind:'client',data:{name:'Import klant',email:'import@example.com'}},{kind:'client',data:{name:' IMPORT KLANT '}},{kind:'client',data:{name:'Andere naam',email:'IMPORT@example.com'}}]);
+assert.equal(clientsImport.records.length,1);assert.equal(clientsImport.skipped,2);
+assert.equal((await send(records,'POST',{kind:'client',data:{name:'Import klant'}})).skipped,1);
+console.log('PASS: client batch and repeat import duplicates skipped');

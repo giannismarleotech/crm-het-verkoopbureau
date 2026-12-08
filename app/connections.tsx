@@ -1,4 +1,5 @@
 'use client';
+import {ChatGPTLink} from './chatgpt-link';
 import {useEffect,useState} from 'react';
 import {HvbMark as Sparkles} from './brand-mark';
 import {Mail,Link2,ShieldCheck,Send,Check,Plus,RefreshCw,KeyRound,Unplug,ExternalLink,ArrowRight,Copy} from 'lucide-react';
@@ -11,7 +12,7 @@ export function Connections({demo,go,switchMode}:any){
  useEffect(()=>{setStatus(null);setMessages([]);setLoadedMail(false);setError('');setSuccess('');if(!demo)refresh().catch(e=>setError(e.message))},[demo]);
  async function run(name:string,fn:()=>Promise<any>){if(busy)return;setBusy(name);setError('');setSuccess('');try{await fn()}catch(e:any){setError(e.message)}finally{setBusy('')}}
  const locked=demo||!!busy||loading;
- return <><div className="integration-intro"><span className="focus-emblem"><Link2 size={26}/></span><div><h2>Je tools koppelen, stap voor stap.</h2><p>Begin met de AI-assistent of je mailbox. Je ziet hieronder precies wat nog nodig is.</p></div><button className="btn" disabled={locked} onClick={()=>run('status',async()=>{await refresh();setSuccess('De verbindingsstatus is opnieuw opgehaald.')})}><RefreshCw size={16}/>Status vernieuwen</button></div>
+ return <><ChatGPTLink demo={demo}/><div className="integration-intro"><span className="focus-emblem"><Link2 size={26}/></span><div><h2>Je tools koppelen, stap voor stap.</h2><p>Begin met de AI-assistent of je mailbox. Je ziet hieronder precies wat nog nodig is.</p></div><button className="btn" disabled={locked} onClick={()=>run('status',async()=>{await refresh();setSuccess('De verbindingsstatus is opnieuw opgehaald.')})}><RefreshCw size={16}/>Status vernieuwen</button></div>
  {demo&&<div className="notice setup-mode"><div><b>Je bekijkt de voorbeeldmodus</b><p>Schakel naar je eigen gegevens om echte accounts te koppelen.</p></div><button className="btn primary" onClick={switchMode}>Naar eigen gegevens</button></div>}
  {error&&<div className="integration-error" role="alert">{error}<p>Je kunt de status vernieuwen of onderaan de oplossingen bekijken.</p></div>}{success&&<div className="connection-success" role="status"><Check size={18}/>{success}</div>}
  <div className="connection-grid guided-connections"><section className="connection-card"><header><span className="service-icon gold"><Sparkles size={27}/></span><span className={'connection-status '+(status?.openai.connected?'connected':'')}>{demo?'Voorbeeldmodus':loading?'Controleren…':!status?'Status onbekend':status.openai.connected?'Key opgeslagen':'Nog te koppelen'}</span></header><h2>Je AI-assistent</h2><p>Laat je werkdag voorbereiden, taken aanmaken en bellijsten samenstellen. Wijzigingen voer je uit na controle.</p>

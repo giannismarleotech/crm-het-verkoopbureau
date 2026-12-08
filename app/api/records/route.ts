@@ -1,3 +1,4 @@
+import {clientKeys} from '../../import-utils';
 import {validateFinance,financeKinds} from '../../finance-model';
 import {listRecords,listAudit,mutate,Mutation} from '../../store';
 import { z } from 'zod';
@@ -20,6 +21,7 @@ async function write(request:Request){
  const map=new Map(existing.map(r=>[r.id,r]));const keys=new Set<string>();
  const key=(d:any,c:string)=>[d.email?c+':mail:'+d.email.toLowerCase().trim():'',d.phone?c+':phone:'+d.phone.replace(/\D/g,''):'',d.company&&d.name?c+':name:'+d.company.toLowerCase().trim()+':'+d.name.toLowerCase().trim():''].filter(Boolean);
  existing.filter(r=>r.kind==='prospect').forEach(r=>key(r.data,r.clientId).forEach(k=>keys.add(k)));
+ const clientSeen=new Set(existing.filter(r=>r.kind==='client').flatMap(r=>clientKeys(r.data)));
  const writes:Mutation[]=[];const saved:any[]=[];let skipped=0;const now=new Date().toISOString();
  for(const row of parsed){
   if(row.kind!=='client'&&row.kind!=='settings'&&row.kind!=='employee'&&!(['task','goal','revenue'].includes(row.kind)&&!row.clientId)&&(!row.clientId||map.get(row.clientId)?.kind!=='client'))return json({error:'Selecteer een bestaande klant.'},400);
@@ -31,6 +33,7 @@ async function write(request:Request){
   if(row.id&&!old)return json({error:'Gegeven bestaat niet.'},404);
   if(old&&(old.kind!==row.kind||old.clientId!==row.clientId))return json({error:'Type of klant wijzigen is niet toegestaan.'},400);
   if(old&&old.version!==row.version)return json({error:'Dit gegeven is intussen gewijzigd. Vernieuw de pagina.'},409);
+  if(row.kind==='client'&&!old){const kk=clientKeys(row.data);if(kk.some(k=>clientSeen.has(k))){skipped++;continue;}kk.forEach(k=>clientSeen.add(k));}
   if(row.kind==='prospect'&&!old){const kk=key(row.data,row.clientId);if(kk.some(k=>keys.has(k))){skipped++;continue;}kk.forEach(k=>keys.add(k));}
   if(row.kind==='call' && row.data.technical!=='Handmatig geregistreerd')return json({error:'Telefonie is nog niet aangesloten. Alleen handmatige registratie is beschikbaar.'},400);
   if(row.kind==='call'&&(!(row.data.results as any[])?.length))return json({error:'Kies minimaal één resultaat.'},400);
