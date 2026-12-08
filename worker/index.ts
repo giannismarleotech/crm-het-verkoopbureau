@@ -1,4 +1,5 @@
 import handler from 'vinext/server/fetch-handler';
+import {portal} from './portal';
 import {integrations} from './integrations';
 import {loginGate} from './session';
 export default {
@@ -8,9 +9,11 @@ export default {
    for(const name of [...headers.keys()])if(name.startsWith('oai-authenticated-user-'))headers.delete(name);
    return handler.fetch(new Request(request,{headers}),env,ctx);
   }
+  const publicPortal=await portal(request,env);
+  if(publicPortal)return publicPortal;
   const authorized=await loginGate(request,env);
   if(authorized instanceof Response)return authorized;
-  const integration=await integrations(authorized,env);
+  const integration=await portal(authorized,env,true)||await integrations(authorized,env);
   const response=integration||await handler.fetch(authorized,env,ctx);
   const headers=new Headers(response.headers);
   headers.set('Cache-Control','private, no-store');

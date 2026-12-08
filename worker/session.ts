@@ -11,7 +11,7 @@ export async function loginGate(request:Request,env:LoginEnv):Promise<Request|Re
  const headers=new Headers(request.headers);
  for(const name of [...headers.keys()])if(name.startsWith('oai-authenticated-user-'))headers.delete(name);
  if(path==='/login'&&request.method==='GET')return loginPage(url.searchParams.has('expired'));
- if(path.startsWith('/brand/')||path==='/favicon.svg')return new Request(request,{headers});
+ if(path==='/portal'||path.startsWith('/_next/static/')||path.startsWith('/brand/')||path==='/favicon.svg')return new Request(request,{headers});
  if(!config(env))return json({error:'De databaseverbinding wordt ingesteld. Probeer straks opnieuw.'},503);
  if(path==='/auth/login'){
   if(request.method!=='POST')return json({error:'Methode niet toegestaan'},405);
