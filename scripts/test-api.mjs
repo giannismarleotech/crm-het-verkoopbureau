@@ -33,3 +33,13 @@ const clientsImport=await send(records,'POST',[{kind:'client',data:{name:'Import
 assert.equal(clientsImport.records.length,1);assert.equal(clientsImport.skipped,2);
 assert.equal((await send(records,'POST',{kind:'client',data:{name:'Import klant'}})).skipped,1);
 console.log('PASS: client batch and repeat import duplicates skipped');
+const leads=await route('app/api/import-leads/route.ts');
+globalThis.__hvbUser=null;assert.equal((await send(leads,'POST',{})).status,401);
+globalThis.__hvbUser={userId:'lead-owner',email:'lead@example.com'};
+const leadClient=(await send(records,'POST',{kind:'client',data:{name:'Lead workspace'}})).records[0];
+const leadPayload={clientId:leadClient.id,name:'Imported leads',prospects:[{company:'Lead A',email:'a@example.com'},{company:'Lead A',email:'a@example.com'}]};
+assert.equal((await leads.POST(new Request('https://qa.local/api/import-leads',{method:'POST',headers:{Origin:'https://evil.example'},body:JSON.stringify(leadPayload)}))).status,403);
+const leadResult=await send(leads,'POST',leadPayload);assert.equal(leadResult.status,200);assert.equal(leadResult.added,1);assert.equal(leadResult.listSize,1);assert.equal((await send(records,'GET')).records.filter(r=>r.kind==='list').length,1);
+const before=(await send(records,'GET')).records.length;assert.equal((await send(leads,'POST',{...leadPayload,prospects:[{company:'Not saved'},{company:''}]})).status,400);assert.equal((await send(records,'GET')).records.length,before);
+globalThis.__hvbUser={userId:'different-owner',email:'different@example.com'};assert.equal((await send(leads,'POST',leadPayload)).status,400);assert.equal((await send(records,'GET')).records.length,0);
+console.log('PASS: lead-list endpoint authentication, CSRF, persistence, invalid-import rollback and owner isolation');

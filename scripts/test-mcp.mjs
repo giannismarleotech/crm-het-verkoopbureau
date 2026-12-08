@@ -6,21 +6,36 @@ globalThis.fetch=async(url,init)=>{if(url==='https://auth.example/auth/v1/user')
 function req(path,method='GET',body,headers={}){return new Request(origin+path,{method,headers:{Origin:origin,...headers},body:body===undefined?undefined:typeof body==='string'?body:JSON.stringify(body)})}
 const rpc=(method,params={},token='')=>mcp(req('/mcp','POST',{jsonrpc:'2.0',id:1,method,params},token?{Authorization:'Bearer '+token}:{}),env);
 try{
-assert.equal((await rpc('tools/call',{name:'get_profile'})).status,401);assert.equal((await rpc('initialize')).status,200);assert.equal((await (await rpc('tools/list')).json()).result.tools.length,4);
+assert.equal((await rpc('tools/call',{name:'get_profile'})).status,401);assert.equal((await rpc('initialize')).status,200);assert.equal((await (await rpc('tools/list')).json()).result.tools.length,6);
+const batch=await mcp(req('/mcp','POST',[{jsonrpc:'2.0',id:10,method:'initialize',params:{}},{jsonrpc:'2.0',method:'notifications/initialized'},{jsonrpc:'2.0',id:11,method:'tools/list'}]),env);assert.equal(batch.status,200);assert.deepEqual((await batch.json()).map(r=>r.id),[10,11]);
 assert.equal((await mcp(req('/oauth/register','POST',{redirect_uris:['https://evil.example']}),env)).status,400);
 const verifier='a'.repeat(43),challenge=Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))).toString('base64url');
 const query=new URLSearchParams({response_type:'code',client_id:'hvb-chatgpt',redirect_uri:redirect,resource:origin+'/mcp',code_challenge:challenge,code_challenge_method:'S256',state:'test-state',scope:'crm.read crm.propose'});
 assert.equal((await mcp(req('/oauth/authorize?'+query),env)).status,303);
-const auth=await mcp(req('/oauth/authorize?'+query,'GET',undefined,{Cookie:'__Host-hvb-session=test'}),env);assert.equal(auth.status,200);assert.equal(auth.headers.get('Referrer-Policy'),'same-origin','Consent must preserve Origin on same-origin form POST');const html=await auth.text(),ticket=html.match(/name="ticket" value="([^"]+)"/)[1];
+const auth=await mcp(req('/oauth/authorize?'+query,'GET',undefined,{Cookie:'__Host-hvb-session=test'}),env);assert.equal(auth.status,200);assert.equal(auth.headers.get('Referrer-Policy'),'same-origin','Consent must preserve Origin on same-origin form POST');assert.ok(auth.headers.get('Content-Security-Policy').includes("form-action 'self' https://chatgpt.com/connector_platform_oauth_redirect;"),'Browser must be allowed to follow the consent redirect to ChatGPT');const html=await auth.text(),ticket=html.match(/name="ticket" value="([^"]+)"/)[1];
 for(const badOrigin of ['null','https://evil.example']){const denied=await mcp(req('/oauth/authorize','POST',new URLSearchParams({ticket,decision:'allow'}).toString(),{Cookie:'__Host-hvb-session=test',Origin:badOrigin}),env);assert.equal(denied.status,403);assert.equal(rows.filter(r=>r.data.integration==='mcp-oauth').length,0)}
 const consent=await mcp(req('/oauth/authorize','POST',new URLSearchParams({ticket,decision:'allow'}).toString(),{Cookie:'__Host-hvb-session=test'}),env);assert.equal(consent.status,303);const location=new URL(consent.headers.get('Location'));assert.equal(location.origin,'https://chatgpt.com');assert.equal(location.searchParams.get('iss'),origin);
 const params=new URLSearchParams({grant_type:'authorization_code',code:location.searchParams.get('code'),client_id:'hvb-chatgpt',redirect_uri:redirect,resource:origin+'/mcp',code_verifier:verifier});
 const wrong=new URLSearchParams(params);wrong.set('code_verifier','b'.repeat(43));assert.equal((await mcp(req('/oauth/token','POST',wrong.toString()),env)).status,400);
 const tokenResponse=await mcp(req('/oauth/token','POST',params.toString()),env);assert.equal(tokenResponse.status,200);const tokens=await tokenResponse.json();assert.equal((await mcp(req('/oauth/token','POST',params.toString()),env)).status,400);
-assert.equal((await rpc('tools/call',{name:'get_profile'},tokens.access_token)).status,200);
+assert.equal((await rpc('tools/call',{name:'get_profile'},tokens.access_token)).status,200);assert.equal((await rpc('tools/call',{name:'search_crm',arguments:{kind:'invoice'}},tokens.access_token)).status,403);
 const lookup=await(await rpc('tools/call',{name:'find_crm_records',arguments:{kind:'client'}},tokens.access_token)).json();assert.equal(lookup.result.structuredContent.records.length,1);assert.ok(!JSON.stringify(lookup).includes('PRIVATE NOTE'));
 const n=rows.length;const proposal=await(await rpc('tools/call',{name:'propose_crm_actions',arguments:{actions:[{type:'create_task',id:'',clientId:'c1',name:'Call Acme',notes:'',due:'',priority:'Normaal',status:'',prospectIds:[],month:'',amountCents:0}]}},tokens.access_token)).json();assert.ok(proposal.result.structuredContent.reviewUrl.includes('#review='));assert.equal(rows.length,n);
 const refresh=new URLSearchParams({grant_type:'refresh_token',refresh_token:tokens.refresh_token,client_id:'hvb-chatgpt',resource:origin+'/mcp'});assert.equal((await mcp(req('/oauth/token','POST',refresh.toString()),env)).status,200);assert.equal((await mcp(req('/oauth/token','POST',refresh.toString()),env)).status,400);
 assert.equal((await mcp(req('/api/integrations/chatgpt','DELETE',undefined,{'oai-authenticated-user-id':'supabase:owner'}),env,true)).status,200);assert.equal((await rpc('tools/call',{name:'get_profile'},tokens.access_token)).status,401);
+query.set('scope','crm.read crm.propose crm.records');
+const extendedAuth=await mcp(req('/oauth/authorize?'+query,'GET',undefined,{Cookie:'__Host-hvb-session=test'}),env);
+const extendedHTML=await extendedAuth.text();assert.ok(extendedHTML.includes('uitgebreide CRM-toegang'));
+const extendedTicket=extendedHTML.match(/name="ticket" value="([^"]+)"/)[1];
+const extendedConsent=await mcp(req('/oauth/authorize','POST',new URLSearchParams({ticket:extendedTicket,decision:'allow'}).toString(),{Cookie:'__Host-hvb-session=test'}),env);
+params.set('code',new URL(extendedConsent.headers.get('Location')).searchParams.get('code'));
+const extendedToken=await (await mcp(req('/oauth/token','POST',params.toString()),env)).json();assert.ok(extendedToken.scope.includes('crm.records'));
+const extendedRead=await (await rpc('tools/call',{name:'search_crm',arguments:{kind:'client'}},extendedToken.access_token)).json();assert.equal(extendedRead.result.structuredContent.records[0].data.notes,'PRIVATE NOTE');
+const beforeChanges=rows.length;
+const extendedPlan=await (await rpc('tools/call',{name:'prepare_crm_changes',arguments:{changes:[{kind:'invoice',clientId:'c1',data:{name:'Service',date:'2026-12-08',due:'2026-12-31',amountCents:10000,number:'2026-001',vat:21,status:'Concept'}}]}},extendedToken.access_token)).json();
+assert.ok(extendedPlan.result.structuredContent.reviewUrl);assert.equal(rows.length,beforeChanges);
+const executor=await build({entryPoints:['worker/assistant-actions.ts'],bundle:true,format:'esm',platform:'node',write:false});const {executePlan}=await import('data:text/javascript;base64,'+Buffer.from(executor.outputFiles[0].text).toString('base64'));
+const planToken=new URLSearchParams(new URL(extendedPlan.result.structuredContent.reviewUrl).hash.slice(1)).get('review');
+await executePlan(planToken,'supabase:owner',env);assert.equal(rows.find(r=>r.kind==='invoice').data.amountCents,10000);await assert.rejects(()=>executePlan(planToken,'supabase:owner',env));
 console.log('PASS: MCP discovery, OAuth consent, PKCE, code replay, refresh rotation, revocation, scoped lookup and proposal without writes');
 }finally{globalThis.fetch=original}
