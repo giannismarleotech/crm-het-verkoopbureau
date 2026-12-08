@@ -64,7 +64,7 @@ export default function CallOS(){
   {['Dashboard','Vandaag'].includes(page)&&<TaskFocus rows={scope} go={go}/>}
   {page==='Taken'&&<Tasks rows={scope} clients={clients} client={client} save={save} remove={remove} seed={taskSeed} onSeedUsed={()=>setTaskSeed(null)}/>}
   {page==='Klantportalen'&&<PortalManager demo={demo} clients={clients} rows={rows} refresh={load}/>}
-  {page==='Koppelingen'&&<Connections demo={demo}/>}
+  {page==='Koppelingen'&&<Connections demo={demo} go={go} switchMode={switchMode}/>}
   {page==='AI-assistent'&&<Assistant refresh={load} demo={demo} client={client} clientName={client==='all'?'Alle klanten':clientName(client)} go={go} propose={(task:any)=>{setTaskSeed(task);go('Taken')}}/>}
   {page==='Vandaag'&&<Today rows={scope} clientName={clientName} open={setDetail} complete={(r:Row)=>save('followup',{...r.data,status:'Afgerond'},r.clientId,r.id,r.version)} go={go}/>}
   {page==='Pipeline'&&<Pipeline rows={scope} clientName={clientName} save={save} open={setDetail} add={()=>setModal({kind:'prospect'})}/>}

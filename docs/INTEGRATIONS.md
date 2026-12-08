@@ -41,3 +41,7 @@ Klantportalen → Portaal activeren maakt een persoonlijke link die 7 dagen geld
 Klanten zien hun bedrijfsnaam, totalen voor prospecten/gesprekken/meetings, campagnebenamingen en lijsten. Geen interne notities, individuele contactgegevens of andere klanten. CSV/XLSX wordt in de browser gelezen (eerste werkblad, maximaal 3 MB en 500 contacten). Na controle worden contacten en een bellijst atomair opgeslagen. Duplicaten worden per klant overgeslagen. De originele bestanden worden niet bewaard. Uploads hebben een herhaalbeveiliging; er is geen automatische e-mail. Telefoonvelden in Excel als tekst opslaan voor behoud van voorloopnullen.
 
 Het dashboard bevat snelle acties, een zoekmenu (Cmd/Ctrl+K), een geanimeerd verbindingsbeeld en een knop naar de assistent. Reduced-motion wordt gerespecteerd. Portal- en actieplantests controleren afscherming, intrekken, dubbele imports, herhaalde uitvoering en gewijzigde gegevens.
+
+## Hulp bij verbinden
+
+Het scherm Koppelingen bevat links naar API-keybeheer en facturatie, drie OpenAI-stappen, een verborgen geavanceerde modelkeuze, directe Google/Cloudflare-beheerlinks en een kopieerbare callback-URL. De status kan opnieuw worden opgehaald zonder pagina-herlaad. De OpenAI-test stuurt uitsluitend een vaste testvraag naar Responses (geen CRM- of mailboxgegevens, store:false, maximaal 512 outputtokens). De test verbruikt API-tegoed en controleert een echt antwoord; alleen key-opslag controleert modeltoegang. Gmail Inbox testen controleert de bestaande mailboxverbinding. Geen test wordt automatisch uitgevoerd.
