@@ -35,8 +35,8 @@ async function write(request:Request){
   if(old&&old.version!==row.version)return json({error:'Dit gegeven is intussen gewijzigd. Vernieuw de pagina.'},409);
   if(row.kind==='client'&&!old){const kk=clientKeys(row.data);if(kk.some(k=>clientSeen.has(k))){skipped++;continue;}kk.forEach(k=>clientSeen.add(k));}
   if(row.kind==='prospect'&&!old){const kk=key(row.data,row.clientId);if(kk.some(k=>keys.has(k))){skipped++;continue;}kk.forEach(k=>keys.add(k));}
-  if(row.kind==='call'&&old?.data.source==='iphone'){if(typeof row.data.notes!=='string'||row.data.notes.length>15000)return json({error:'Controleer de notities.'},400);row.data={...old.data,notes:row.data.notes};}else if(row.kind==='call'&&row.data.technical!=='Handmatig geregistreerd')return json({error:'Automatische oproepen moeten via de iPhone-koppeling geregistreerd worden.'},400);
-  if(row.kind==='call'&&old?.data.source!=='iphone'&&(!(row.data.results as any[])?.length))return json({error:'Kies minimaal één resultaat.'},400);
+  if(row.kind==='call'&&old&&['iphone','twilio'].includes(String(old.data.source))){if(typeof row.data.notes!=='string'||row.data.notes.length>15000)return json({error:'Controleer de notities.'},400);row.data={...old.data,notes:row.data.notes};}else if(row.kind==='call'&&(row.data.technical!=='Handmatig geregistreerd'||['iphone','twilio'].includes(String(row.data.source))||row.data.providerSid||row.data.terminal))return json({error:'Automatische oproepen worden uitsluitend door de telefoniekoppeling geregistreerd.'},400);
+  if(row.kind==='call'&&!['iphone','twilio'].includes(String(old?.data.source))&&(!(row.data.results as any[])?.length))return json({error:'Kies minimaal één resultaat.'},400);
   if(row.kind==='call'){const p=map.get(String(row.data.prospectId));if(!p||p.clientId!==row.clientId)return json({error:'Ongeldige prospect.'},400);if(p.data.blocked)return json({error:'Deze prospect mag niet gecontacteerd worden.'},400);}
   if(row.kind==='time'&&(!Number.isFinite(Number(row.data.minutes))||Number(row.data.minutes)<=0))return json({error:'Vul een positieve tijdsduur in.'},400);
   const id=row.id||crypto.randomUUID(),version=(old?.version||0)+1;

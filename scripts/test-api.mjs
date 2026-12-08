@@ -13,6 +13,7 @@ const c=(await send(records,'POST',{kind:'client',clientId:'',data:{name:'QA'}})
 assert.equal((await send(records,'POST',{kind:'prospect',clientId:'wrong',data:{company:'No'}})).status,400);
 const imported=await send(records,'POST',[1,2].map(()=>({kind:'prospect',clientId:c.id,data:{company:'Example',name:'Person',email:'test@example.com'}})));
 assert.equal(imported.records.length,1);assert.equal(imported.skipped,1);const p=imported.records[0];
+assert.equal((await send(records,'POST',{kind:'call',clientId:c.id,data:{source:'twilio',technical:'Handmatig geregistreerd',terminal:true,attempted:true,providerSid:'forged',prospectId:p.id,results:['Interesse']}})).status,400);
 assert.equal((await send(records,'PUT',{...p,version:99,data:{...p.data,name:'lost update'}})).status,409);
 const payload={prospectId:p.id,version:p.version,results:['Terugbellen'],notes:'QA note',due:'',duration:60};
 assert.equal((await send(calls,'POST',payload)).status,400);assert.equal((await send(records,'GET')).records.filter(r=>r.kind==='call').length,0);
