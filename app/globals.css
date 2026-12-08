@@ -198,3 +198,13 @@ input::placeholder, textarea::placeholder { color: #667568; opacity: 1; }
 .text-btn, .context-check { color: #4c634f; }
 /* Header buttons keep a dark surface on hover, including the customer portal. */
 .portal-top .btn:hover:not(:disabled) { background: #315a4b; color: #fff; border-color: #c4d6ce; }
+
+/* Native phone companion: deliberately reuses the CRM's restrained visual language. */
+.iphone-guide { margin-bottom: 24px; }
+.iphone-guide .panel-head h2 { display:flex; align-items:center; gap:10px; }
+.iphone-guide-body { padding: 0 24px 24px; color: #284b4b; line-height: 1.65; }
+.iphone-guide-body ol { padding-left: 22px; }
+.iphone-guide-body li { margin: 10px 0; }
+.iphone-dial p { max-width: 470px; margin-inline:auto; }
+.iphone-dial .danger { color: #9c2929; }
+.iphone-dial small { display:block; margin-top:12px; color:#596b5f; }
